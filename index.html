@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="initial-scale=1, maximum-scale=1, user-scalable=no"
+    />
+    <title>USA Counties Population Choropleth</title>
+
+    <link
+      rel="stylesheet"
+      href="https://js.arcgis.com/4.34/esri/themes/light/main.css"
+    />
+    <script src="https://js.arcgis.com/4.34/"></script>
+
+    <style>
+      html,
+      body,
+      #viewDiv {
+        padding: 0;
+        margin: 0;
+        height: 100%;
+        width: 100%;
+      }
+
+      #titleDiv {
+        padding: 12px 16px;
+        background: white;
+        font-family: Arial, sans-serif;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+        max-width: 300px;
+      }
+
+      #titleDiv h2 {
+        margin: 0 0 6px 0;
+        font-size: 18px;
+      }
+
+      #titleDiv p {
+        margin: 0;
+        font-size: 13px;
+        color: #444;
+      }
+    </style>
+
+    <script>
+      require([
+        "esri/Map",
+        "esri/views/MapView",
+        "esri/layers/FeatureLayer",
+        "esri/widgets/Legend",
+        "esri/widgets/Expand"
+      ], function (Map, MapView, FeatureLayer, Legend, Expand) {
+
+        const countiesLayer = new FeatureLayer({
+          url: "https://services.arcgis.com/QVENGdaPbd4LUkLV/ArcGIS/rest/services/USA_Counties/FeatureServer/0",
+          title: "County Population (2020 Census)",
+          outFields: ["NAME", "STATE_NAME", "POP2020"],
+
+          popupTemplate: {
+            title: "{NAME}, {STATE_NAME}",
+            content:
+              "<p><b>{NAME} County</b> in <b>{STATE_NAME}</b> had a 2020 Census population of <b>{POP2020}</b>.</p>" +
+              "<p>Darker counties on this map represent larger total populations, helping users quickly compare population distribution across the United States.</p>",
+            fieldInfos: [
+              {
+                fieldName: "POP2020",
+                format: {
+                  digitSeparator: true,
+                  places: 0
+                }
+              }
+            ]
+          },
+
+          renderer: {
+            type: "simple",
+            symbol: {
+              type: "simple-fill",
+              outline: {
+                color: [255, 255, 255, 0.35],
+                width: 0.3
+              }
+            },
+            visualVariables: [
+              {
+                type: "color",
+                field: "POP2020",
+                legendOptions: {
+                  title: "Population (2020)"
+                },
+                stops: [
+                  { value: 0, color: "#f7fbff", label: "Lowest" },
+                  { value: 25000, color: "#deebf7" },
+                  { value: 100000, color: "#c6dbef" },
+                  { value: 500000, color: "#9ecae1" },
+                  { value: 1000000, color: "#6baed6" },
+                  { value: 5000000, color: "#3182bd" },
+                  { value: 10000000, color: "#08519c", label: "Highest" }
+                ]
+              }
+            ]
+          }
+        });
+
+        const map = new Map({
+          basemap: "gray-vector",
+          layers: [countiesLayer]
+        });
+
+        const view = new MapView({
+          container: "viewDiv",
+          map: map,
+          center: [-98, 39],
+          zoom: 4
+        });
+
+        const legend = new Legend({
+          view: view
+        });
+
+        const legendExpand = new Expand({
+          view: view,
+          content: legend,
+          expanded: true
+        });
+
+        view.ui.add("titleDiv", "top-left");
+        view.ui.add(legendExpand, "bottom-left");
+      });
+    </script>
+  </head>
+
+  <body>
+    <div id="titleDiv" class="esri-widget">
+      <h2>USA Counties Population Choropleth</h2>
+      <p>
+        A continuous color choropleth using 2020 Census county population totals.
+      </p>
+    </div>
+    <div id="viewDiv"></div>
+  </body>
+</html>
